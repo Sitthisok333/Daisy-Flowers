@@ -12,6 +12,9 @@ const {
   wrapIndex,
   cubicBezier,
   easeOutCubic,
+  MUSIC_CHORDS,
+  DAISY_SCALE_FREQS,
+  getDaisyNoteFreq,
 } = require('./script.js');
 
 test('LOVE_NOTES contains 12 non-empty customizable messages and FINAL_MESSAGE matches prompt', () => {
@@ -93,4 +96,19 @@ test('wrapIndex and curve easing helpers behave properly', () => {
   assert.equal(easeOutCubic(0), 0);
   assert.equal(easeOutCubic(1), 1);
   assert.ok(easeOutCubic(0.5) > 0.8);
+});
+
+test('music chord progression and 12-bloom chime scale return valid harmonious frequencies', () => {
+  assert.equal(MUSIC_CHORDS.length, 4);
+  assert.equal(DAISY_SCALE_FREQS.length, 12);
+  for (const chord of MUSIC_CHORDS) {
+    assert.ok(chord.root > 80 && chord.root < 300);
+    assert.ok(chord.pad.length >= 3);
+    assert.ok(chord.arp.length >= 4);
+  }
+  const f0 = getDaisyNoteFreq(0);
+  const f11 = getDaisyNoteFreq(11);
+  assert.ok(f0 > 300 && f11 > f0);
+  assert.equal(getDaisyNoteFreq(12), f0);
+  assert.equal(getDaisyNoteFreq(-1), f11);
 });

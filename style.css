@@ -615,28 +615,11 @@ button:focus-visible {
   background: rgba(255, 224, 130, 0.16);
 }
 
-.control-btn[aria-pressed="true"] {
-  color: var(--gold-soft);
-  background: rgba(255, 224, 130, 0.12);
-}
-
 .control-sep {
   width: 1px;
   height: 18px;
   background: rgba(255, 224, 130, 0.18);
   flex-shrink: 0;
-}
-
-.icon-sound-on {
-  display: none;
-}
-
-#soundBtn[aria-pressed="true"] .icon-sound-off {
-  display: none;
-}
-
-#soundBtn[aria-pressed="true"] .icon-sound-on {
-  display: block;
 }
 
 /* ---------- Responsive Portrait & Mobile Layouts ---------- */

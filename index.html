@@ -24,7 +24,7 @@
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body data-state="blooming" data-daisies="12" data-notes-read="0" data-sound="off">
+  <body data-state="blooming" data-daisies="12" data-notes-read="0">
     <main class="stage" id="stage">
       <!-- Aspect-locked bouquet video container so 12 hotspots stay pinned on all screens -->
       <div class="bouquet-frame" id="bouquetFrame">
@@ -163,27 +163,6 @@
             <path d="m3 7 9 6 9-6" />
           </svg>
           <span>Read Letter</span>
-        </button>
-
-        <span class="control-sep" aria-hidden="true"></span>
-
-        <button
-          type="button"
-          class="control-btn"
-          id="soundBtn"
-          aria-pressed="false"
-          aria-label="Toggle music sound"
-        >
-          <svg class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5L6 9H2v6h4l5 4V5z" />
-            <path d="m22 9-6 6M16 9l6 6" />
-          </svg>
-          <svg class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5L6 9H2v6h4l5 4V5z" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-          <span id="soundLabel">Sound Off</span>
         </button>
       </nav>
     </main>
