@@ -4,7 +4,7 @@
  * -------------------------------------------------------------------------- */
 
 :root {
-  --bg: #050507;
+  --bg: #000000;
   --text-primary: #f7f1e1;
   --text-secondary: rgba(242, 232, 206, 0.72);
   --text-muted: rgba(226, 212, 180, 0.56);
@@ -45,27 +45,131 @@ body {
 
 .stage {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse 58% 52% at 50% 42%,
-    rgba(255, 206, 72, 0.045) 0%,
-    rgba(255, 190, 60, 0.014) 48%,
-    rgba(5, 5, 7, 1) 100%
-  );
+  background: #000000;
 }
 
-.bouquet-canvas {
+.bouquet-frame {
+  position: relative;
+  height: min(76dvh, calc(100dvh - 160px));
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  background: #000000;
+}
+
+.bouquet-video {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: default;
-  touch-action: none;
+  object-fit: cover;
+  background: #000000;
+  clip-path: inset(1px 0 4px 0);
+  filter: contrast(1.035) brightness(1.015);
+  transition: opacity 0.45s var(--ease-out);
 }
 
-.bouquet-canvas.is-pointer {
+/* Softly dim video slightly while a single note card is spotlighted */
+body[data-state="note-open"] .bouquet-video {
+  opacity: 0.72;
+}
+
+/* ---------- 12 Circular Clickable Daisy Hotspots ---------- */
+
+.hotspot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease-out, visibility 1s ease-out;
+}
+
+.daisy-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 130, 0.16);
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 130, 0.04) 0%,
+    rgba(255, 213, 79, 0.01) 55%,
+    transparent 74%
+  );
   cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition:
+    transform 0.22s var(--ease-out),
+    border-color 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    opacity 0.28s var(--ease-out),
+    background 0.22s var(--ease-out);
+}
+
+/* Subtle breathing golden glow ring on unread blooms */
+.daisy-hotspot.is-unread {
+  border-color: rgba(255, 224, 130, 0.22);
+  animation: unreadRingPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes unreadRingPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.05), inset 0 0 8px rgba(255, 213, 79, 0.02);
+    border-color: rgba(255, 224, 130, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 13px 1px rgba(255, 213, 79, 0.20), inset 0 0 12px rgba(255, 224, 130, 0.07);
+    border-color: rgba(255, 236, 168, 0.42);
+  }
+}
+
+/* Already-read blooms stay clean & understated unless hovered or active */
+.daisy-hotspot.is-read {
+  border-color: rgba(255, 224, 130, 0.05);
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+.daisy-hotspot:hover,
+.daisy-hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.08);
+  border-color: rgba(255, 236, 168, 0.88);
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 130, 0.20) 0%,
+    rgba(255, 213, 79, 0.05) 62%,
+    transparent 78%
+  );
+  box-shadow: 0 0 22px 4px rgba(255, 213, 79, 0.38);
+  animation: none;
+}
+
+.daisy-hotspot.is-active {
+  transform: translate(-50%, -50%) scale(1.1);
+  border-color: rgba(255, 245, 196, 0.96);
+  border-width: 1.5px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 140, 0.24) 0%,
+    rgba(255, 200, 72, 0.07) 62%,
+    transparent 78%
+  );
+  box-shadow: 0 0 28px 6px rgba(255, 213, 79, 0.52);
+  animation: none;
+}
+
+/* Quieter non-selected hotspots when a note card is open */
+body[data-state="note-open"] .daisy-hotspot:not(.is-active) {
+  opacity: 0.28;
+  animation: none;
 }
 
 /* ---------- Poetic Floating Header ---------- */
@@ -79,7 +183,9 @@ body {
   text-align: center;
   pointer-events: none;
   z-index: 10;
-  transition: opacity 0.45s var(--ease-out);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease-out, visibility 1s ease-out;
 }
 
 .hero-title {
@@ -106,6 +212,16 @@ body {
 body[data-state="note-open"] .hero-hint,
 body[data-state="letter-open"] .hero-hint {
   opacity: 0;
+}
+
+/* Completely hide all UI chrome and flower hotspots during the first 3.2s bloom intro */
+body[data-state="blooming"] .title-overlay,
+body[data-state="blooming"] .control-bar,
+body[data-state="blooming"] .hotspot-layer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease-in, visibility 0.2s ease-in;
 }
 
 /* ---------- Translucent Dark-Glass Love Note Card ---------- */
@@ -420,6 +536,9 @@ button:focus-visible {
   border: 1px solid var(--gold-hairline);
   border-radius: 999px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease-out, visibility 1s ease-out;
 }
 
 .control-btn {
@@ -479,7 +598,15 @@ button:focus-visible {
 
 @media (max-width: 760px) {
   .title-overlay {
-    top: max(24px, env(safe-area-inset-top, 24px));
+    top: max(22px, env(safe-area-inset-top, 22px));
+  }
+
+  .bouquet-frame {
+    height: min(72dvh, calc(100dvh - 178px), calc(92vw / 0.56));
+    width: auto;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
   }
 
   .note-card {
@@ -545,7 +672,10 @@ button:focus-visible {
   .modal-backdrop,
   .letter-modal,
   .hero-hint,
-  .title-overlay {
+  .title-overlay,
+  .control-bar,
+  .hotspot-layer,
+  .daisy-hotspot {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }

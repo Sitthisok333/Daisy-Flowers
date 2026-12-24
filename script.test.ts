@@ -26,27 +26,30 @@ test('LOVE_NOTES contains 12 non-empty customizable messages and FINAL_MESSAGE m
   );
 });
 
-test('createBouquetLayout generates 20 valid, layered larger daisies within viewport bounds', () => {
+test('createBouquetLayout generates exactly 12 distinct daisies mapped 1-to-1 to LOVE_NOTES', () => {
   const layout = createBouquetLayout(1440, 900);
-  assert.equal(layout.daisies.length, 20);
-  assert.ok(layout.daisies.length >= 18 && layout.daisies.length <= 22);
+  assert.equal(layout.daisies.length, 12);
 
   // Verify back-to-front layer ordering
   for (let i = 1; i < layout.daisies.length; i++) {
     assert.ok(layout.daisies[i].layer >= layout.daisies[i - 1].layer);
   }
 
+  // Strictly 1-to-1 mapping across all 12 notes (zero duplicates, zero dead taps)
+  const noteSet = new Set(layout.daisies.map((d: { noteIndex: number }) => d.noteIndex));
+  assert.equal(noteSet.size, LOVE_NOTES.length);
+
   for (const d of layout.daisies) {
     assert.ok(Number.isFinite(d.x) && d.x > 0 && d.x < 1440);
     assert.ok(Number.isFinite(d.y) && d.y > 0 && d.y < 900);
-    assert.ok(Number.isFinite(d.radius) && d.radius > 45);
-    assert.ok(d.petalCount >= 16 && d.petalCount <= 20);
+    assert.ok(Number.isFinite(d.radius) && d.radius > 25);
+    assert.ok(d.petalCount >= 18 && d.petalCount <= 24);
     assert.ok(d.noteIndex >= 0 && d.noteIndex < LOVE_NOTES.length);
   }
 
-  // Mobile layout keeps bouquet comfortably inside 390x844
+  // Mobile layout keeps all 12 blooms comfortably inside 390x844
   const mobile = createBouquetLayout(390, 844);
-  assert.equal(mobile.daisies.length, 20);
+  assert.equal(mobile.daisies.length, 12);
   for (const d of mobile.daisies) {
     assert.ok(d.x - d.radius > -45 && d.x + d.radius < 435);
     assert.ok(d.y > 60 && d.y < 600);
