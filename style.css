@@ -1,0 +1,552 @@
+/* --------------------------------------------------------------------------
+ * A Daisy Bouquet That Never Wilts
+ * Pure CSS — Pitch-black gallery canvas with dark-glass champagne overlays
+ * -------------------------------------------------------------------------- */
+
+:root {
+  --bg: #050507;
+  --text-primary: #f7f1e1;
+  --text-secondary: rgba(242, 232, 206, 0.72);
+  --text-muted: rgba(226, 212, 180, 0.56);
+  --gold-soft: #ffe082;
+  --gold-mid: #d4af37;
+  --gold-hairline: rgba(255, 224, 130, 0.24);
+  --gold-hairline-strong: rgba(255, 224, 130, 0.44);
+  --glass-bg: rgba(11, 11, 15, 0.76);
+  --glass-bg-strong: rgba(10, 10, 14, 0.88);
+  --glass-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Lora", Georgia, "Times New Roman", serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 58% 52% at 50% 42%,
+    rgba(255, 206, 72, 0.045) 0%,
+    rgba(255, 190, 60, 0.014) 48%,
+    rgba(5, 5, 7, 1) 100%
+  );
+}
+
+.bouquet-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: none;
+}
+
+.bouquet-canvas.is-pointer {
+  cursor: pointer;
+}
+
+/* ---------- Poetic Floating Header ---------- */
+
+.title-overlay {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 18px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 680px);
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.45s var(--ease-out);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.8vw, 2.15rem);
+  line-height: 1.22;
+  letter-spacing: 0.012em;
+  color: var(--text-primary);
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85), 0 0 36px rgba(255, 213, 79, 0.14);
+}
+
+.hero-hint {
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 1.1vw, 0.84rem);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  transition: opacity 0.55s var(--ease-out);
+}
+
+body[data-state="note-open"] .hero-hint,
+body[data-state="letter-open"] .hero-hint {
+  opacity: 0;
+}
+
+/* ---------- Translucent Dark-Glass Love Note Card ---------- */
+
+.note-card {
+  position: fixed;
+  top: 50%;
+  right: max(24px, 4vw);
+  transform: translateY(-50%);
+  width: min(350px, calc(100vw - 32px));
+  padding: 22px 24px 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
+  z-index: 25;
+  animation: cardReveal 0.34s var(--ease-out) both;
+}
+
+.note-card[hidden] {
+  display: none;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 12px)) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.note-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.note-meta {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+  opacity: 0.84;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 1.5vw, 1.24rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.56;
+  color: var(--text-primary);
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
+}
+
+.note-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 224, 130, 0.14);
+}
+
+.note-progress {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-dot {
+  color: rgba(255, 224, 130, 0.35);
+  font-size: 0.85rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.18s var(--ease-out), background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out);
+}
+
+.icon-btn:hover {
+  color: var(--gold-soft);
+  background: rgba(255, 224, 130, 0.09);
+  border-color: rgba(255, 224, 130, 0.2);
+}
+
+.text-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-out);
+}
+
+.text-btn:hover {
+  color: var(--gold-soft);
+}
+
+.primary-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-hairline-strong);
+  background: rgba(255, 224, 130, 0.11);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out),
+    transform 0.18s var(--ease-out);
+}
+
+.primary-glass-btn:hover {
+  background: rgba(255, 224, 130, 0.19);
+  border-color: rgba(255, 224, 130, 0.65);
+}
+
+.primary-glass-btn:active {
+  transform: scale(0.98);
+}
+
+/* Focus rings for keyboard accessibility */
+button:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+
+/* ---------- Final Keepsake Letter Modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.28s var(--ease-out) both;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.letter-modal {
+  position: relative;
+  width: min(500px, 100%);
+  padding: 40px 36px 32px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(212, 175, 55, 0.06);
+  text-align: center;
+  animation: modalRise 0.36s var(--ease-out) both;
+}
+
+@keyframes modalRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.letter-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+}
+
+.letter-emblem {
+  margin: 0 auto 14px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(255, 224, 130, 0.32));
+}
+
+.letter-kicker {
+  font-size: 0.76rem;
+  letter-spacing: 0.09em;
+  color: var(--gold-soft);
+  opacity: 0.78;
+  margin-bottom: 8px;
+}
+
+.letter-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  text-wrap: balance;
+}
+
+.letter-body {
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 1.8vw, 1.3rem);
+  line-height: 1.62;
+  color: #fff6dc;
+  margin: 0 auto;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+
+.letter-sub {
+  margin: 14px auto 0;
+  max-width: 38ch;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.letter-divider {
+  width: 64px;
+  height: 1px;
+  margin: 26px auto 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 224, 130, 0.55),
+    transparent
+  );
+}
+
+.letter-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.letter-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Discreet Bottom Dark-Glass Control Pill ---------- */
+
+.control-bar {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  max-width: calc(100vw - 24px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 999px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+}
+
+.control-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 224, 130, 0.1);
+}
+
+.control-btn:active {
+  background: rgba(255, 224, 130, 0.16);
+}
+
+.control-btn[aria-pressed="true"] {
+  color: var(--gold-soft);
+  background: rgba(255, 224, 130, 0.12);
+}
+
+.control-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 224, 130, 0.18);
+  flex-shrink: 0;
+}
+
+.icon-sound-on {
+  display: none;
+}
+
+#soundBtn[aria-pressed="true"] .icon-sound-off {
+  display: none;
+}
+
+#soundBtn[aria-pressed="true"] .icon-sound-on {
+  display: block;
+}
+
+/* ---------- Mobile Responsive Layout ---------- */
+
+@media (max-width: 760px) {
+  .title-overlay {
+    top: max(24px, env(safe-area-inset-top, 24px));
+  }
+
+  .note-card {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(max(16px, env(safe-area-inset-bottom, 16px)) + 64px);
+    transform: translateX(-50%);
+    width: calc(100vw - 28px);
+    max-width: 390px;
+    padding: 18px 20px 14px;
+    animation: cardRevealMobile 0.32s var(--ease-out) both;
+  }
+
+  @keyframes cardRevealMobile {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+  }
+
+  .letter-modal {
+    padding: 34px 24px 26px;
+    border-radius: 20px;
+  }
+
+  .control-bar {
+    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .control-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .text-btn {
+    padding: 10px 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .control-btn {
+    padding: 8px 9px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-card,
+  .modal-backdrop,
+  .letter-modal,
+  .hero-hint,
+  .title-overlay {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

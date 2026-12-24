@@ -1,0 +1,6 @@
+{
+  "name": "A Daisy Bouquet That Never Wilts",
+  "description": "A poetic interactive generative particle art bouquet of yellow daisies with love notes, breeze physics, and soft ambient chimes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
