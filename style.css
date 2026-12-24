@@ -31,7 +31,7 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--bg);
   color: var(--text-primary);
@@ -50,13 +50,17 @@ body {
   justify-content: center;
   width: 100vw;
   height: 100dvh;
+  padding: clamp(78px, 10.5dvh, 96px) 0 clamp(68px, 9dvh, 80px);
   overflow: hidden;
   background: #000000;
 }
 
 .bouquet-frame {
   position: relative;
-  height: min(76dvh, calc(100dvh - 160px));
+  height: min(100%, 56.25vw);
+  width: auto;
+  max-width: none;
+  max-height: 100%;
   aspect-ratio: 16 / 9;
   flex-shrink: 0;
   background: #000000;
@@ -68,14 +72,53 @@ body {
   height: 100%;
   object-fit: cover;
   background: #000000;
-  clip-path: inset(1px 0 4px 0);
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(1px 26.5% 4px 26.5%);
   filter: contrast(1.035) brightness(1.015);
-  transition: opacity 0.45s var(--ease-out);
+  transition: opacity 0.15s ease-out;
+}
+
+.bouquet-video.is-playing {
+  opacity: 1;
+}
+
+/* Suppress native browser play-button overlays (Safari, Chrome, Instagram in-app) */
+video::-webkit-media-controls,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-overlay-play-button,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-enclosure {
+  display: none !important;
+  opacity: 0 !important;
+  -webkit-appearance: none !important;
+  pointer-events: none !important;
 }
 
 /* Softly dim video slightly while a single note card is spotlighted */
-body[data-state="note-open"] .bouquet-video {
+body[data-state="note-open"] .bouquet-video.is-playing {
   opacity: 0.72;
+  transition: opacity 0.45s var(--ease-out);
+}
+
+/* Solid pure-black curtain covers the video completely until playback > 0.1s */
+.video-curtain {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 250ms ease;
+}
+
+.video-curtain.is-revealed {
+  opacity: 0;
+}
+
+/* Instant cover on replay so no paused frame or play icon can flash */
+.video-curtain.is-snap {
+  transition: none;
 }
 
 /* ---------- 12 Circular Clickable Daisy Hotspots ---------- */
@@ -93,6 +136,8 @@ body[data-state="note-open"] .bouquet-video {
   position: absolute;
   transform: translate(-50%, -50%);
   aspect-ratio: 1 / 1;
+  min-width: clamp(32px, 5.2vmin, 44px);
+  min-height: clamp(32px, 5.2vmin, 44px);
   border-radius: 50%;
   border: 1px solid rgba(255, 224, 130, 0.16);
   background: radial-gradient(
@@ -545,15 +590,15 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 8px 15px;
+  gap: clamp(4px, 0.8vw, 7px);
+  min-height: clamp(36px, 5dvh, 42px);
+  padding: clamp(6px, 1vw, 8px) clamp(10px, 2vw, 15px);
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: clamp(0.74rem, 1.4vw, 0.82rem);
   letter-spacing: 0.02em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -594,19 +639,22 @@ button:focus-visible {
   display: block;
 }
 
-/* ---------- Mobile Responsive Layout ---------- */
+/* ---------- Responsive Portrait & Mobile Layouts ---------- */
+
+@media (orientation: portrait) {
+  .bouquet-frame {
+    height: min(100%, 177.78vw);
+    width: auto;
+    max-width: none;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+  }
+}
 
 @media (max-width: 760px) {
   .title-overlay {
-    top: max(22px, env(safe-area-inset-top, 22px));
-  }
-
-  .bouquet-frame {
-    height: min(72dvh, calc(100dvh - 178px), calc(92vw / 0.56));
-    width: auto;
-    max-width: none;
-    aspect-ratio: 16 / 9;
-    flex-shrink: 0;
+    top: max(18px, env(safe-area-inset-top, 18px));
   }
 
   .note-card {
@@ -675,7 +723,8 @@ button:focus-visible {
   .title-overlay,
   .control-bar,
   .hotspot-layer,
-  .daisy-hotspot {
+  .daisy-hotspot,
+  .video-curtain {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }

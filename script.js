@@ -101,10 +101,10 @@ function cubicBezier(p0, p1, p2, p3, t) {
  */
 function createBouquetLayout(width, height) {
   const ratio = 16 / 9;
-  const isMobile = width <= 760;
-  const drawH = isMobile
-    ? Math.min(height * 0.72, height - 178, (width * 0.92) / 0.56)
-    : Math.min(height * 0.76, height - 160);
+  const isPortrait = height > width;
+  const drawH = isPortrait
+    ? Math.min(height, width * 1.7778)
+    : Math.min(height, width * 0.5625);
   const drawW = drawH * ratio;
   const drawX = (width - drawW) * 0.5;
   const drawY = (height - drawH) * 0.5;
@@ -149,6 +149,7 @@ function findNearestDaisy(daisies, x, y, hitScale) {
 
 function initBouquetApp() {
   const video = document.getElementById("bouquetVideo");
+  const videoCurtain = document.getElementById("video-curtain");
   const hotspotLayer = document.getElementById("hotspotLayer");
   if (!video || !hotspotLayer) return;
 
@@ -178,6 +179,7 @@ function initBouquetApp() {
   const startSettled = params.get("settled") === "1";
 
   let isSettled = startSettled;
+  let hasStartedPlaying = false;
   let selectedNoteIdx = -1;
   let isLetterOpen = false;
   let readNoteSet = new Set();
@@ -273,10 +275,28 @@ function initBouquetApp() {
     syncBodyState();
   }
 
+  function showCurtainImmediately() {
+    if (!videoCurtain) return;
+    videoCurtain.classList.add("is-snap");
+    videoCurtain.classList.remove("is-revealed");
+    // Force reflow so opacity snaps straight to 1 before seeking back to 0
+    void videoCurtain.offsetWidth;
+    videoCurtain.classList.remove("is-snap");
+  }
+
+  function revealCurtain() {
+    if (videoCurtain && !videoCurtain.classList.contains("is-revealed")) {
+      videoCurtain.classList.add("is-revealed");
+    }
+  }
+
   function replayBloom() {
     closeNote();
     closeLetter();
     isSettled = false;
+    hasStartedPlaying = false;
+    showCurtainImmediately();
+    video.classList.remove("is-playing");
     syncBodyState();
     video.currentTime = 0;
     video.play().catch(() => {});
@@ -284,10 +304,26 @@ function initBouquetApp() {
 
   /* ---------- Seamless Video Intro & Bloomed-Section Loop ---------- */
 
+  function revealVideo() {
+    if (hasStartedPlaying && video.currentTime > 0.05 && !video.classList.contains("is-playing")) {
+      video.classList.add("is-playing");
+    }
+  }
+
   function checkVideoPlayback() {
     const t = video.currentTime || 0;
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
     const loopCap = dur > BLOOM_END_TIME + 0.5 ? Math.min(LOOP_END_TIME, dur - 0.14) : LOOP_END_TIME;
+
+    if (!video.paused && t > 0.05) {
+      hasStartedPlaying = true;
+      revealVideo();
+    }
+
+    // Fade solid black curtain out ONLY after actual playback passes 0.1s
+    if (!video.paused && t > 0.1) {
+      revealCurtain();
+    }
 
     // Reveal title, bottom controls, and 12 flower hotspots at 3.2s
     if (!isSettled && t >= BLOOM_END_TIME) {
@@ -301,6 +337,12 @@ function initBouquetApp() {
       if (video.paused) video.play().catch(() => {});
     }
   }
+
+  video.loop = false;
+  video.addEventListener("playing", () => {
+    hasStartedPlaying = true;
+    revealVideo();
+  });
 
   video.addEventListener("timeupdate", checkVideoPlayback);
   video.addEventListener("ended", () => {
@@ -355,8 +397,9 @@ function initBouquetApp() {
   });
 
   // Clicking empty black stage closes active note
+  const bouquetFrame = document.getElementById("bouquetFrame");
   document.getElementById("stage").addEventListener("click", (ev) => {
-    if (ev.target === ev.currentTarget || ev.target === video) {
+    if (ev.target === ev.currentTarget || ev.target === video || ev.target === bouquetFrame) {
       if (selectedNoteIdx >= 0) closeNote();
     }
   });
@@ -386,10 +429,16 @@ function initBouquetApp() {
       }),
     getState: () => body.dataset.state,
     getVideoTime: () => Number((video.currentTime || 0).toFixed(2)),
-    isMuted: () => Boolean(video.muted)
+    isMuted: () => Boolean(video.muted),
+    isCurtainRevealed: () => Boolean(videoCurtain && videoCurtain.classList.contains("is-revealed"))
   };
 
   video.muted = true;
+  if (!video.paused && video.currentTime > 0.1) {
+    hasStartedPlaying = true;
+    revealVideo();
+    revealCurtain();
+  }
   syncSoundButton();
   syncHotspotClasses();
   syncBodyState();

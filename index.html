@@ -37,8 +37,11 @@
           muted
           playsinline
           preload="auto"
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate noremoteplayback"
           aria-label="Animated daisy bouquet blooming from buds and tied with a champagne ribbon."
         ></video>
+        <div id="video-curtain" class="video-curtain" aria-hidden="true"></div>
         <div
           class="hotspot-layer"
           id="hotspotLayer"
@@ -47,7 +50,7 @@
         ></div>
       </div>
 
-      <!-- Subtle floating title overlay (hidden during first 3.5s bloom intro) -->
+      <!-- Subtle floating title overlay (hidden during first 3.2s bloom intro) -->
       <header class="title-overlay" aria-label="Experience title">
         <h1 class="hero-title">A Daisy Bouquet That Never Wilts</h1>
         <p class="hero-hint" id="heroHint">Tap any bloom to read a note</p>
@@ -142,7 +145,7 @@
         </section>
       </div>
 
-      <!-- Discreet dark-glass bottom control bar (hidden during first 3.5s bloom intro) -->
+      <!-- Discreet dark-glass bottom control bar (hidden during first 3.2s bloom intro) -->
       <nav class="control-bar" aria-label="Bouquet controls">
         <button type="button" class="control-btn" id="replayBtn" aria-label="Replay bloom animation">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
